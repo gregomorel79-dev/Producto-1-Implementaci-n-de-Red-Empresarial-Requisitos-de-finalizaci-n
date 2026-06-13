@@ -1,0 +1,28 @@
+enable
+configure terminal
+hostname SWA-C2
+
+vtp domain ITLA
+vtp mode client
+spanning-tree mode rapid-pvst
+
+interface Ethernet0/0
+ description TRUNK TO SWM1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport nonegotiate
+
+interface Ethernet0/1
+ description TRUNK TO SWM2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport nonegotiate
+
+interface Ethernet2/0
+ description ACCESS TO EST1
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+end
+write memory

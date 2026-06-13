@@ -1,0 +1,65 @@
+enable
+configure terminal
+hostname R2
+
+ipv6 unicast-routing
+
+interface Ethernet0/0
+ no ip address
+ no shutdown
+
+interface Ethernet0/0.60
+ description VLAN60-FINANZAS
+ encapsulation dot1Q 60
+ ip address 172.24.9.1 255.255.255.128
+ ipv6 address 2001:25:24:3::1/64
+ ip access-group VLAN60-FINANZAS in
+ standby 60 ip 172.24.9.126
+ standby 60 priority 110
+ standby 60 preempt
+
+interface Ethernet0/0.70
+ description VLAN70-ACADEMICOS
+ encapsulation dot1Q 70
+ ip address 172.24.9.129 255.255.255.128
+ ipv6 address 2001:25:24:2::1/64
+ standby 70 ip 172.24.9.254
+ standby 70 priority 110
+ standby 70 preempt
+
+interface Ethernet0/0.80
+ description VLAN80-DATACENTER
+ encapsulation dot1Q 80
+ ip address 172.24.10.1 255.255.255.192
+ ipv6 address 2001:25:24:4::1/64
+ standby 80 ip 172.24.10.62
+ standby 80 priority 110
+ standby 80 preempt
+
+interface Ethernet0/0.90
+ description VLAN90-BLACKHULL-R2
+ encapsulation dot1Q 90
+ ip address 172.24.10.177 255.255.255.240
+ ipv6 address 2001:25:24:8::1/64
+ standby 90 ip 172.24.10.190
+ standby 90 priority 110
+ standby 90 preempt
+
+interface Serial1/0
+ description LINK TO R1-CORE
+ ip address 172.24.10.194 255.255.255.252
+ ipv6 address 2001:25:24:9::2/64
+ no shutdown
+
+router ospf 1
+ router-id 2.2.2.2
+ network 172.24.0.0 0.1.255.255 area 0
+ exit
+
+ip access-list extended VLAN60-FINANZAS
+ deny ip 172.24.9.0 0.0.0.127 172.24.0.0 0.1.255.255
+ permit ip 172.24.9.0 0.0.0.127 any
+ exit
+
+end
+write memory

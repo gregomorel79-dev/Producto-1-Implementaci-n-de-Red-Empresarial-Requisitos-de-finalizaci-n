@@ -1,0 +1,77 @@
+enable
+configure terminal
+hostname SWM2
+
+ip routing
+ipv6 unicast-routing
+
+vtp domain ITLA
+vtp mode client
+
+spanning-tree mode rapid-pvst
+spanning-tree vlan 10,20,30,40,50 priority 28672
+
+interface Ethernet0/0
+ description TRUNK TO R1-CORE
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport nonegotiate
+
+interface Port-channel1
+ description TRUNK ETHERCHANNEL TO SWM1 (LOCAL INTERCONNECT)
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport nonegotiate
+
+interface range Ethernet0/1 - 3
+ description PHYSICAL LINKS TO SWM1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport nonegotiate
+ channel-group 1 mode active
+
+interface range Ethernet1/0 - 2
+ description TRUNKS TO ACCESS SWITCHES
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport nonegotiate
+
+interface Vlan10
+ description GATEWAY ESTUDIANTES
+ ip address 172.24.0.3 255.255.248.0
+ ipv6 address 2001:25:24:0::3/64
+ standby 10 ip 172.24.0.254
+ standby 10 priority 90
+ standby 10 preempt
+
+interface Vlan20
+ description GATEWAY DOCENTES
+ ip address 172.24.8.3 255.255.255.0
+ ipv6 address 2001:25:24:1::3/64
+ standby 20 ip 172.24.8.254
+ standby 20 priority 90
+ standby 20 preempt
+
+interface Vlan30
+ description GATEWAY GESTION
+ ip address 172.24.10.67 255.255.255.192
+ ipv6 address 2001:25:24:5::3/64
+ standby 30 ip 172.24.10.126
+ standby 30 priority 90
+ standby 30 preempt
+
+interface Vlan40
+ description GATEWAY VOZ
+ ip address 172.24.10.131 255.255.255.224
+ ipv6 address 2001:25:24:6::3/64
+ standby 40 ip 172.24.10.158
+ standby 40 priority 90
+ standby 40 preempt
+
+interface Vlan50
+ description BLACKHULL
+ ip address 172.24.10.163 255.255.255.240
+ ipv6 address 2001:25:24:7::3/64
+
+end
+write memory

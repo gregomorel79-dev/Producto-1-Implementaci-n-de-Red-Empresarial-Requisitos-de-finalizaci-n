@@ -1,0 +1,106 @@
+hostname SWM1
+
+
+ip routing
+ipv6 unicast-routing
+
+vtp domain ITLA
+vtp mode server
+
+vlan 10
+ name Estudiantes
+vlan 20
+ name Docentes
+vlan 30
+ name Gestion
+vlan 40
+ name Voz
+vlan 50
+ name Blackhull
+
+spanning-tree mode rapid-pvst
+spanning-tree vlan 10,20,30,40,50 priority 24576
+
+interface Ethernet0/0
+ description ROUTED LINK TO R1-CORE
+ no switchport
+ ip address 172.24.10.198 255.255.255.252
+ ipv6 address 2001:25:24:A::2/64
+ no shutdown
+
+interface Port-channel1
+ description TRUNK ETHERCHANNEL TO SWM2 (LOCAL INTERCONNECT)
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport nonegotiate
+
+interface range Ethernet0/1 - 3
+ description PHYSICAL LINKS TO SWM2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport nonegotiate
+ channel-group 1 mode active
+
+interface range Ethernet1/0 - 2
+ description TRUNKS TO ACCESS SWITCHES
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport nonegotiate
+
+
+interface Vlan10
+ description GATEWAY ESTUDIANTES
+ ip address 172.24.0.2 255.255.248.0
+ ipv6 address 2001:25:24:0::2/64
+ standby 10 ip 172.24.0.1
+ standby 10 priority 110
+ standby 10 preempt
+
+interface Vlan20
+ description GATEWAY DOCENTES
+ ip address 172.24.8.2 255.255.255.0
+ ipv6 address 2001:25:24:1::2/64
+ standby 20 ip 172.24.8.1
+ standby 20 priority 110
+ standby 20 preempt
+
+interface Vlan30
+ description GATEWAY GESTION
+ ip address 172.24.10.66 255.255.255.192
+ ipv6 address 2001:25:24:5::2/64
+ standby 30 ip 172.24.10.65
+ standby 30 priority 110
+ standby 30 preempt
+
+interface Vlan40
+ description GATEWAY VOZ (STANDBY LOCAL)
+ ip address 172.24.10.130 255.255.255.224
+ ipv6 address 2001:25:24:6::2/64
+ standby 40 ip 172.24.10.129
+ standby 40 priority 90
+ standby 40 preempt
+
+interface Vlan50
+ description BLACKHULL
+ ip address 172.24.10.162 255.255.255.240
+ ipv6 address 2001:25:24:7::2/64
+
+
+router ospf 1
+ router-id 3.3.3.3
+ network 172.24.0.0 0.1.255.255 area 0
+
+end
+write memory
+
+
+configure terminal
+interface Ethernet0/0
+ no ip address
+ no ipv6 address
+ switchport
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport nonegotiate
+end
+write memory
